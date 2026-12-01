@@ -35,11 +35,11 @@ public class AdminCmsTests
         try
         {
             var ct = TestContext.Current.CancellationToken;
-            using var http = new HttpClient { BaseAddress = new Uri($"http://localhost:{port}") };
+            using var http = new HttpClient { BaseAddress = new Uri($"http://localhost:{port}"), Timeout = TimeSpan.FromSeconds(10) };
             string config = "";
             for (var i = 0; i < 120 && config == ""; i++)
                 try { config = await http.GetStringAsync("/admin/config.yml", ct); }
-                catch (HttpRequestException) { await Task.Delay(500, ct); }
+                catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { await Task.Delay(500, ct); }
             Assert.Contains("folder: input/posts", config);
             Assert.Contains("decap-cms@", await http.GetStringAsync("/admin/", ct));
 

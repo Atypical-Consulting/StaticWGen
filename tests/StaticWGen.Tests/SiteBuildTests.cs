@@ -32,4 +32,34 @@ public class SiteBuildTests
             root.DeleteDirectory();
         }
     }
+
+    [Fact]
+    public void Build_ServesWebPVariants_ThroughPictureElements()
+    {
+        var repo = (AbsolutePath)AppContext.BaseDirectory;
+        while (!(repo / "StaticWGen.sln").FileExists())
+            repo = repo.Parent;
+
+        var root = (AbsolutePath)Path.Combine(Path.GetTempPath(), $"staticwgen-{Guid.NewGuid():N}");
+        try
+        {
+            (repo / "input").Copy(root / "input");
+            (repo / "themes").Copy(root / "themes");
+            using (var bitmap = new SkiaSharp.SKBitmap(40, 20))
+            using (var png = bitmap.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100))
+                File.WriteAllBytes(root / "input" / "assets" / "photo.png", png.ToArray());
+            (root / "input" / "gallery.md").WriteAllText("---\ntitle: Gallery\ndescription: Photos\n---\n# Gallery\n\n![A photo](./assets/photo.png)\n");
+
+            new Site(root) { SiteTitle = "Test", SiteBaseUrl = "https://example.org", MinifyHtml = false }.Build();
+
+            var html = (root / "output" / "gallery.html").ReadAllText();
+            Assert.Contains("<picture><source srcset=\"./assets/photo.webp\" type=\"image/webp\">", html);
+            Assert.Contains("width=\"40\"", html);
+            Assert.True((root / "output" / "assets" / "photo.webp").FileExists());
+        }
+        finally
+        {
+            root.DeleteDirectory();
+        }
+    }
 }

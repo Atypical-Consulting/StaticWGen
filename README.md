@@ -407,8 +407,10 @@ The HTML template uses [Scriban](https://github.com/scriban/scriban) syntax. The
 | `{{ analytics_snippet }}` | string | Analytics script HTML |
 | `{{ lang }}` | string | Page language code |
 | `{{ hreflang_links }}` | list | Alternate language links (`.lang`, `.href`) |
-| `{{ menu }}` | list | Navigation menu items (`.title`, `.url`) |
+| `{{ menu }}` | list | Navigation menu items (`.title`, `.url`): `data/menu.yaml` if the site has one, else every visible page |
 | `{{ tags }}` | list | Page tags (`.name`, `.url`) |
+| `{{ params }}` | map | Every front-matter field of the page, e.g. `{{ params.hero }}` (pages only) |
+| `{{ data }}` | map | The site's `data/*.yaml`, `*.yml` and `*.json` files, by file name: `{{ data.social.twitter }}` |
 
 ### Theme system
 
@@ -430,6 +432,29 @@ themes/
 ```
 
 Select a theme with `--theme <name>`. The build fails if `themes/<name>/` doesn't exist.
+
+#### Layouts, partials and data
+
+```
+themes/my-theme/
+├── template.html          # every page, unless a layout below applies; also blog and tag pages
+├── layouts/
+│   ├── post.html          # optional: date-prefixed posts
+│   └── landing.html       # a page with `layout: landing` in its front-matter
+└── partials/
+    └── footer.html        # {{ include 'footer' }} from any template or layout
+```
+
+A page picks `layouts/<name>.html` with `layout: <name>` (the build fails if the theme has no such layout). Partials and layouts missing from a theme are taken from `themes/default/`, like assets. Site-wide content that isn't a page goes in `data/` at the site root: `data/menu.yaml` replaces the automatic menu.
+
+```yaml
+# data/menu.yaml
+- { title: Home, url: index.html }
+- { title: Blog, url: blog.html }
+- { title: GitHub, url: "https://github.com/me" }
+```
+
+Images in Markdown that have a WebP variant (generated when `GenerateWebP` is on) are served through `<picture>`, with the original as the fallback, plus `width`/`height`, `loading="lazy"` and `decoding="async"`.
 
 A theme only has to ship `template.html`: any `js/`, `css/` or `robots.txt` it doesn't provide is taken from `themes/default/`. Every theme is built and validated in CI.
 

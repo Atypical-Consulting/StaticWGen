@@ -18,8 +18,7 @@ public partial class Site
 
         var posts = CollectPosts();
 
-        var templateContent = (TemplateDirectory / "template.html").ReadAllText();
-        var menu = BuildIndexMenu();
+        var menu = Menu();
         // At least one page: every theme links blog.html, even before the first post.
         var totalPages = Math.Max(1, (int)Math.Ceiling((double)posts.Count / PostsPerPage));
 
@@ -71,7 +70,7 @@ public partial class Site
                 tags = Array.Empty<object>()
             };
 
-            var finalHtml = Template.Parse(templateContent).Render(templateData);
+            var finalHtml = Render(DefaultLayout, templateData);
 
             if (page == 1)
             {
@@ -160,51 +159,11 @@ public partial class Site
         return nav;
     }
 
-    private List<IndexMenuItem> BuildIndexMenu()
-    {
-        var markdownFiles = InputDirectory.GlobFiles("**/*.md");
-        var datePattern = new System.Text.RegularExpressions.Regex(@"^\d{4}-\d{2}-\d{2}");
-        return markdownFiles
-            .Where(file =>
-            {
-                var (m, _) = MarkdownService.ParseMarkdownFile(file);
-                return StatusOf(m) != ContentStatus.Excluded;
-            })
-            .Select(file =>
-            {
-                var slug = file.NameWithoutExtension;
-                var (metadata, _) = MarkdownService.ParseMarkdownFile(file);
-                var title = metadata.TryGetValue("title", out var t) && !string.IsNullOrWhiteSpace(t)
-                    ? t
-                    : slug;
-                var hidden = metadata.TryGetValue("menu", out var m)
-                             && m.Equals("false", StringComparison.OrdinalIgnoreCase);
-                return new IndexMenuItem
-                {
-                    Title = title,
-                    Url = $"{slug}.html",
-                    Hidden = hidden
-                };
-            })
-            .Where(item => item.Url != "index.html" && item.Url != "404.html")
-            .Where(item => !item.Url.Replace(".html", "").Contains('.'))
-            .Where(item => !datePattern.IsMatch(item.Url))
-            .Where(item => !item.Hidden)
-            .ToList();
-    }
-
     record BlogPost
     {
         public required string Title { get; init; }
         public required string Url { get; init; }
         public required string Date { get; init; }
         public required string Description { get; init; }
-    }
-
-    record IndexMenuItem
-    {
-        public required string Title { get; init; }
-        public required string Url { get; init; }
-        public bool Hidden { get; init; }
     }
 }

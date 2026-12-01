@@ -111,17 +111,11 @@ public partial class Site
             // Re-copy static assets (JS/CSS) from template to output
             CopyTemplateAssets();
 
-            var templateContent = (TemplateDirectory / "template.html").ReadAllText();
-            var markdownFiles = InputDirectory.GlobFiles("**/*.md");
-            var menu = markdownFiles
-                .Select(f => new { Title = f.NameWithoutExtension, Url = $"{f.NameWithoutExtension}.html" })
-                .Where(i => i.Url != "index.html" && i.Url != "404.html")
-                .ToList();
-
-            foreach (var file in markdownFiles)
-            {
-                RebuildMarkdownFile(file, templateContent);
-            }
+            // The same rendering as a build: layouts, partials, data/, menu, table of contents, tags.
+            var menu = Menu();
+            foreach (var file in InputDirectory.GlobFiles("**/*.md"))
+                if (StatusOf(MarkdownService.ParseMarkdownFile(file).Metadata) != ContentStatus.Excluded)
+                    ProcessMarkdownFile(file, menu);
 
             InjectLiveReloadScript();
             sw.Stop();
@@ -141,8 +135,8 @@ public partial class Site
         try
         {
             var sw = Stopwatch.StartNew();
-            var templateContent = (TemplateDirectory / "template.html").ReadAllText();
-            RebuildMarkdownFile(file, templateContent);
+            if (StatusOf(MarkdownService.ParseMarkdownFile(file).Metadata) != ContentStatus.Excluded)
+                ProcessMarkdownFile(file, Menu());
 
             // Inject live-reload into the rebuilt file
             var outputFile = OutputDirectory / $"{file.NameWithoutExtension}.html";
@@ -163,43 +157,6 @@ public partial class Site
             Error("[{Time:HH:mm:ss}] Error rebuilding {File}: {Message}",
                 DateTime.Now, file.Name, ex.Message);
         }
-    }
-
-    private void RebuildMarkdownFile(AbsolutePath file, string templateContent)
-    {
-        var content = file.ReadAllText();
-        var (metadata, htmlContent) = MarkdownService.RenderPage(content, file.Name, w => Warning("{Message:l}", w));
-
-        var pageTitle = metadata.TryGetValue("title", out var t) ? t : file.NameWithoutExtension;
-        var templateData = new
-        {
-            site_title = SiteTitle,
-            page_title = pageTitle,
-            description = metadata.TryGetValue("description", out var d) ? d : "",
-            keywords = metadata.TryGetValue("keywords", out var k) ? k : "",
-            author = metadata.TryGetValue("author", out var a) ? a : "",
-            date = metadata.TryGetValue("date", out var dt) ? dt : "",
-            iso_date = "",
-            og_type = "website",
-            schema_type = "WebPage",
-            noindex = false,
-            content = htmlContent,
-            toc = "",
-            page_url = $"{SiteBaseUrl.TrimEnd('/')}/{file.NameWithoutExtension}.html",
-            canonical_url = $"{SiteBaseUrl.TrimEnd('/')}/{file.NameWithoutExtension}.html",
-            image_url = "",
-            analytics_snippet = "",
-            base_path = BasePath,
-            menu = InputDirectory.GlobFiles("**/*.md")
-                .Select(f => new { title = f.NameWithoutExtension, url = $"{f.NameWithoutExtension}.html" })
-                .Where(i => i.url != "index.html" && i.url != "404.html")
-                .ToList(),
-            tags = new List<object>()
-        };
-
-        var finalHtml = Template.Parse(templateContent).Render(templateData);
-        var outputFile = OutputDirectory / $"{file.NameWithoutExtension}.html";
-        outputFile.WriteAllText(finalHtml);
     }
 
     private void InjectLiveReloadScript()
