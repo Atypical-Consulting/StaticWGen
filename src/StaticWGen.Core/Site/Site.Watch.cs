@@ -139,7 +139,7 @@ public partial class Site
                 ProcessMarkdownFile(file, Menu());
 
             // Inject live-reload into the rebuilt file
-            var outputFile = OutputDirectory / $"{file.NameWithoutExtension}.html";
+            var outputFile = OutputDirectory / PagePath(file);
             if (outputFile.FileExists())
             {
                 var html = outputFile.ReadAllText();

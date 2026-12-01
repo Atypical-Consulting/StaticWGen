@@ -46,8 +46,8 @@ public class McpServerTests
 
             var build = await Call("build", new() { ["includeDrafts"] = true });
             Assert.True(build.IsError is not true, Text(build));
-            Assert.Single((root / "output").GlobFiles("*-hello-mcp.html"));
-            Assert.True((root / "output" / "mcp.html").FileExists());
+            Assert.Single((root / "output" / "posts").GlobFiles("*-hello-mcp.html"));
+            Assert.True((root / "output" / "notes" / "mcp.html").FileExists());
         }
         finally
         {

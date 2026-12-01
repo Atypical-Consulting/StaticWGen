@@ -24,6 +24,31 @@ public partial class Site
 
     static readonly Regex PostPattern = new(@"^\d{4}-\d{2}-\d{2}");
 
+    /// <summary>Where a page lands, mirroring input/ like Hugo sections: input/docs/setup.md → docs/setup.html.</summary>
+    string PagePath(AbsolutePath file) =>
+        Path.ChangeExtension(InputDirectory.GetRelativePathTo(file).ToString(), ".html").Replace('\\', '/');
+
+    /// <summary>
+    /// The output file a link or image of <paramref name="page"/> points to: "/x" (or "{base_path}/x") from the
+    /// site root, "x" from the page's own folder. Null for external URLs (http:, mailto:, data:, //cdn).
+    /// </summary>
+    AbsolutePath? OutputFileFor(AbsolutePath page, string url)
+    {
+        var path = Uri.UnescapeDataString(url.Split('#')[0].Split('?')[0]);
+        if (path.Length == 0 || path.Contains(':') || path.StartsWith("//"))
+            return null;
+        if (!path.StartsWith('/'))
+            return (AbsolutePath)Path.GetFullPath(Path.Combine(page.Parent, path));
+        if (BasePath.Length > 0 && (path == BasePath || path.StartsWith(BasePath + "/")))
+            path = path[BasePath.Length..];
+        return OutputDirectory / path.TrimStart('/');
+    }
+
+    /// <summary>Root-relative URLs in content ("/assets/x.png") follow the site's sub-path, e.g. on GitHub Pages.</summary>
+    string WithBasePath(string html) => BasePath.Length == 0
+        ? html
+        : Regex.Replace(html, "(src|href|srcset)=\"/(?!/)", $"$1=\"{BasePath}/");
+
     /// <summary>
     /// Front-matter <c>layout: x</c> picks <c>layouts/x.html</c> of the theme; posts use
     /// <c>layouts/post.html</c> when the theme has one; everything else <c>template.html</c>.
@@ -46,19 +71,19 @@ public partial class Site
     object Menu()
     {
         if (LoadData().TryGetValue("menu", out var menu))
-            return menu;
+            return menu!;
 
         return InputDirectory.GlobFiles("**/*.md")
-            .Select(file => (Slug: file.NameWithoutExtension, MarkdownService.ParseMarkdownFile(file).Metadata))
+            .Select(file => (Slug: file.NameWithoutExtension, Path: PagePath(file), MarkdownService.ParseMarkdownFile(file).Metadata))
             .Where(page => StatusOf(page.Metadata) is not (ContentStatus.Excluded or ContentStatus.Archived))
-            .Where(page => page.Slug is not ("index" or "404"))
+            .Where(page => page.Path is not ("index.html" or "404.html"))
             .Where(page => !page.Slug.Contains('.')) // translations (about.fr)
             .Where(page => !PostPattern.IsMatch(page.Slug))
             .Where(page => !(page.Metadata.TryGetValue("menu", out var m) && m.Equals("false", StringComparison.OrdinalIgnoreCase)))
             .Select(page => new MenuItem
             {
                 Title = page.Metadata.TryGetValue("title", out var t) && !string.IsNullOrWhiteSpace(t) ? t : page.Slug,
-                Url = $"{page.Slug}.html",
+                Url = page.Path,
             })
             .ToList();
     }
@@ -111,7 +136,7 @@ public partial class Site
         public string Load(TemplateContext context, SourceSpan callerSpan, string templatePath) =>
             File.Exists(templatePath) ? File.ReadAllText(templatePath) : throw new FileNotFoundException($"Partial not found: {templatePath}");
 
-        public ValueTask<string> LoadAsync(TemplateContext context, SourceSpan callerSpan, string templatePath) =>
+        public ValueTask<string?> LoadAsync(TemplateContext context, SourceSpan callerSpan, string templatePath) =>
             new(Load(context, callerSpan, templatePath));
     }
 

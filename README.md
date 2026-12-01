@@ -255,7 +255,13 @@ Example `.nuke/parameters.json`:
 
 ### Creating pages
 
-Add Markdown files to the `input/` directory. Each `.md` file becomes an HTML page named after the file, wherever it sits under `input/`. Blog posts are the date-prefixed files (`2026-03-01-my-post.md`), kept in `input/posts/` by convention; everything else is a page.
+Add Markdown files to the `input/` directory. Each `.md` file becomes an HTML page at the same place: `input/about.md` → `about.html`, `input/docs/setup.md` → `docs/setup.html`. Blog posts are the date-prefixed files (`2026-03-01-my-post.md`), kept in `input/posts/` by convention; everything else is a page.
+
+**Sections.** A folder with pages but no `index.md` gets an `index.html` listing them, newest first (`posts/index.html`, `docs/index.html`). Write the folder's `index.md` to replace it.
+
+**Taxonomies.** `keywords` gives tag pages (`tags.html`, `tags/<tag>.html`). List more front-matter fields in `taxonomies` (`staticwgen.yaml`, or `--taxonomies "categories, series"`) and `categories: News, Releases` gives `categories.html` and `categories/news.html` the same way.
+
+**Paths.** Links and images in Markdown resolve like on the web: `other.html` and `../assets/x.png` from the page's folder, `/assets/x.png` from the site root (prefixed with the site's sub-path when it has one, e.g. on GitHub Pages). The front-matter `image` follows the same rule and is made absolute for social cards. The build fails on any broken internal link.
 
 ### Editing without code: `staticwgen serve --admin`
 

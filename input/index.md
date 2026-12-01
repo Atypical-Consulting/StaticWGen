@@ -4,7 +4,7 @@ description: "A modern static website generator powered by .NET, NUKE, and Markd
 author: "Philippe Matray"
 date: "2024-09-13"
 keywords: "static website, generator, nuke, c#, markdig, .net, open source"
-image: "./assets/logo-wgen.webp"
+image: "/assets/logo-wgen.webp"
 ---
 # Your Content, Beautifully Rendered
 

@@ -25,6 +25,7 @@ class Build : NukeBuild
     [Parameter("Custom analytics script URL")] readonly string AnalyticsScriptUrl = "";
     [Parameter("Include draft pages in output")] readonly bool IncludeDrafts;
     [Parameter("Continue processing remaining files when one fails")] readonly bool ContinueOnError;
+    [Parameter("Taxonomies besides tags (comma-separated front-matter fields, e.g. categories)")] readonly string Taxonomies = "";
     [Parameter("Title for the Atom feed (defaults to SiteTitle)")] readonly string FeedTitle;
     [Parameter("Description for the Atom feed")] readonly string FeedDescription = "";
     [Parameter("Author name for the Atom feed")] readonly string FeedAuthor = "";
@@ -56,6 +57,7 @@ class Build : NukeBuild
         AnalyticsScriptUrl = AnalyticsScriptUrl,
         IncludeDrafts = IncludeDrafts,
         ContinueOnError = ContinueOnError,
+        Taxonomies = Taxonomies,
         FeedTitle = FeedTitle,
         FeedDescription = FeedDescription,
         FeedAuthor = FeedAuthor,

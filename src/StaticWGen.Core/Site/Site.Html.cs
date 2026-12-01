@@ -153,7 +153,7 @@ public partial class Site
             var (metadata, htmlContent) = MarkdownService.RenderPage(content, file.Name, w => Warning("{Message:l}", w));
 
             // Apply content transformer plugins
-            htmlContent = ContentTransformerPipeline.Apply(htmlContent, metadata);
+            htmlContent = WithBasePath(ContentTransformerPipeline.Apply(htmlContent, metadata));
 
             // Generate Table of Contents
             var tocHtml = GenerateTableOfContents(htmlContent, metadata);
@@ -167,24 +167,7 @@ public partial class Site
             // Replace placeholders in the template
             var finalHtml = Render(LayoutFor(file, metadata), templateData);
 
-            // Determine output path based on language
-            // Only translation files (e.g., about.fr.md) go to /{lang}/ subdirectory
-            var lang = metadata.TryGetValue("lang", out var l) ? l : "";
-            var isTranslationFile = !string.IsNullOrEmpty(lang) &&
-                                    metadata.ContainsKey("translationOf") &&
-                                    file.NameWithoutExtension.Contains('.');
-            AbsolutePath outputFile;
-            if (isTranslationFile)
-            {
-                var langDir = OutputDirectory / lang;
-                langDir.CreateDirectory();
-                var baseName = metadata["translationOf"];
-                outputFile = langDir / $"{baseName}.html";
-            }
-            else
-            {
-                outputFile = OutputDirectory / $"{file.NameWithoutExtension}.html";
-            }
+            var outputFile = OutputDirectory / OutputPathFor(file, metadata);
             outputFile.WriteAllText(finalHtml);
 
             Information($"Generated HTML: {outputFile}");
@@ -199,9 +182,7 @@ public partial class Site
     private object PrepareTemplateData(AbsolutePath file, Dictionary<string, string> metadata, string htmlContent, string tocHtml, object menu, List<HreflangLink> hreflangLinks)
     {
         var lang = metadata.TryGetValue("lang", out var l) ? l : "en";
-        var baseName = metadata.TryGetValue("translationOf", out var tOf) ? tOf : file.NameWithoutExtension;
-        var pagePath = !string.IsNullOrEmpty(l) ? $"{l}/{baseName}.html" : $"{file.NameWithoutExtension}.html";
-        var pageUrl = new Uri(new Uri(SiteBaseUrl.TrimEnd('/') + "/"), pagePath).AbsoluteUri;
+        var pageUrl = new Uri(new Uri(SiteBaseUrl.TrimEnd('/') + "/"), OutputPathFor(file, metadata)).AbsoluteUri;
 
         var tags = new List<TagLink>();
         if (metadata.TryGetValue("keywords", out var keywordsStr) && !string.IsNullOrWhiteSpace(keywordsStr))
@@ -216,7 +197,12 @@ public partial class Site
         var pageDescription = metadata.TryGetValue("description", out var description) ? description : "";
         var pageAuthor = metadata.TryGetValue("author", out var author) ? author : "";
         var pageDate = metadata.TryGetValue("date", out var date) ? date : "";
-        var pageImage = metadata.TryGetValue("image", out var image) ? image : DefaultImageUrl;
+        // Social images must be absolute: "/x" is from the site root, "x" from the page, like links.
+        var pageImage = metadata.TryGetValue("image", out var image) && !string.IsNullOrWhiteSpace(image) ? image : DefaultImageUrl;
+        if (!string.IsNullOrEmpty(pageImage) && !Uri.IsWellFormedUriString(pageImage, UriKind.Absolute))
+            pageImage = pageImage.StartsWith('/')
+                ? $"{SiteBaseUrl.TrimEnd('/')}{pageImage}"
+                : new Uri(new Uri(pageUrl), pageImage).AbsoluteUri;
 
         // Determine content type based on presence of date metadata
         var hasDate = !string.IsNullOrEmpty(pageDate);
@@ -261,6 +247,16 @@ public partial class Site
         return templateData;
     }
 
+    /// <summary>
+    /// Where a page is written, and so its URL: translation files (about.fr.md with lang + translationOf)
+    /// go to {lang}/{translationOf}.html, every other page mirrors input/ (<see cref="PagePath"/>).
+    /// </summary>
+    string OutputPathFor(AbsolutePath file, Dictionary<string, string> metadata) =>
+        metadata.TryGetValue("lang", out var lang) && !string.IsNullOrEmpty(lang) &&
+        metadata.TryGetValue("translationOf", out var translationOf) && file.NameWithoutExtension.Contains('.')
+            ? $"{lang}/{translationOf}.html"
+            : PagePath(file);
+
     private List<HreflangLink> BuildHreflangLinks(AbsolutePath file, Dictionary<string, string> metadata)
     {
         var links = new List<HreflangLink>();
@@ -279,7 +275,7 @@ public partial class Site
                 continue;
 
             var fLang = m.TryGetValue("lang", out var fl) ? fl : "en";
-            var href = $"{baseUrl}/{fLang}/{translationOf}.html";
+            var href = $"{baseUrl}/{OutputPathFor(f, m)}";
             links.Add(new HreflangLink { Lang = fLang, Href = href });
         }
 

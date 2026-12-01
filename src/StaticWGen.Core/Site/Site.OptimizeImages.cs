@@ -129,11 +129,8 @@ public partial class Site
                 if (!string.IsNullOrEmpty(src) &&
                     img.GetAttributeValue("width", null) == null)
                 {
-                    var imgPath = src.StartsWith("/")
-                        ? OutputDirectory / src.TrimStart('/')
-                        : OutputDirectory / src;
-
-                    if (imgPath.FileExists())
+                    var imgPath = OutputFileFor(file, src);
+                    if (imgPath is not null && imgPath.FileExists())
                     {
                         try
                         {
@@ -151,12 +148,11 @@ public partial class Site
 
                 // Serve the WebP variant to browsers that take it: <picture><source type="image/webp"><img></picture>
                 // ponytail: one size per image; add width variants + srcset/sizes when pages need art direction.
-                var webp = Path.ChangeExtension(src, ".webp");
-                if (webp != src && img.ParentNode.Name != "picture" && !src.Contains("://") &&
-                    (OutputDirectory / webp.TrimStart('/')).FileExists())
+                var webp = Path.ChangeExtension(src, ".webp")!;
+                if (webp != src && img.ParentNode is { Name: not "picture" } parent && OutputFileFor(file, webp) is { } webpFile && webpFile.FileExists())
                 {
                     var picture = HtmlNode.CreateNode($"<picture><source srcset=\"{webp}\" type=\"image/webp\"></picture>");
-                    img.ParentNode.ReplaceChild(picture, img);
+                    parent.ReplaceChild(picture, img);
                     picture.AppendChild(img);
                     modified = true;
                 }
