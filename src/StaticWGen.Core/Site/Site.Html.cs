@@ -23,9 +23,6 @@ public partial class Site
     {
         Information("Generating HTML files from Markdown...");
 
-        var template = TemplateDirectory / "template.html";
-        var templateContent = template.ReadAllText();
-
         // Step 1: Get all Markdown files and filter by content status
         var markdownFiles = InputDirectory.GlobFiles("**/*.md");
         var publishableFiles = new List<AbsolutePath>();
@@ -69,15 +66,8 @@ public partial class Site
             publishableFiles.Add(file);
         }
 
-        // Step 2: Generate menu from publishable, non-archived files
-        var menuFiles = publishableFiles
-            .Where(f =>
-            {
-                var (m, _) = MarkdownService.ParseMarkdownFile(f);
-                return StatusOf(m) != ContentStatus.Archived;
-            })
-            .ToList();
-        var menu = GenerateMenu(menuFiles);
+        // Step 2: the menu, shared by every page
+        var menu = Menu();
 
         // Step 3: Generate HTML for each publishable file with error tracking
         var successCount = 0;
@@ -89,7 +79,7 @@ public partial class Site
         {
             try
             {
-                ProcessMarkdownFile(file, templateContent, menu);
+                ProcessMarkdownFile(file, menu);
                 successCount++;
             }
             catch (Exception ex)
@@ -152,36 +142,7 @@ public partial class Site
         CopyDirectory(templateCss, outputCss, "CSS");
     }
     
-    private static List<MenuItem> GenerateMenu(IReadOnlyCollection<AbsolutePath> markdownFiles)
-    {
-        var menu = markdownFiles
-            .Select(file =>
-            {
-                var slug = file.NameWithoutExtension;
-                var (metadata, _) = MarkdownService.ParseMarkdownFile(file);
-                var title = metadata.TryGetValue("title", out var t) && !string.IsNullOrWhiteSpace(t)
-                    ? t
-                    : slug;
-                var hidden = metadata.TryGetValue("menu", out var m)
-                             && m.Equals("false", StringComparison.OrdinalIgnoreCase);
-                return new MenuItem
-                {
-                    Title = title,
-                    Url = $"{slug}.html",
-                    Hidden = hidden
-                };
-            })
-            // exclude index.html, 404.html, translation files, date-prefixed posts, and pages with menu: false
-            .Where(item => item.Url != "index.html" && item.Url != "404.html")
-            .Where(item => !item.Url.Replace(".html", "").Contains('.'))
-            .Where(item => !System.Text.RegularExpressions.Regex.IsMatch(item.Url, @"^\d{4}-\d{2}-\d{2}"))
-            .Where(item => !item.Hidden)
-            .ToList();
-
-        return menu;
-    }
-
-    private void ProcessMarkdownFile(AbsolutePath file, string templateContent, List<MenuItem> menu)
+    private void ProcessMarkdownFile(AbsolutePath file, object menu)
     {
         try
         {
@@ -204,9 +165,7 @@ public partial class Site
             var templateData = PrepareTemplateData(file, metadata, htmlContent, tocHtml, menu, hreflangLinks);
 
             // Replace placeholders in the template
-            var finalHtml = Template
-                .Parse(templateContent)
-                .Render(templateData);
+            var finalHtml = Render(LayoutFor(file, metadata), templateData);
 
             // Determine output path based on language
             // Only translation files (e.g., about.fr.md) go to /{lang}/ subdirectory
@@ -237,7 +196,7 @@ public partial class Site
         }
     }
 
-    private object PrepareTemplateData(AbsolutePath file, Dictionary<string, string> metadata, string htmlContent, string tocHtml, List<MenuItem> menu, List<HreflangLink> hreflangLinks)
+    private object PrepareTemplateData(AbsolutePath file, Dictionary<string, string> metadata, string htmlContent, string tocHtml, object menu, List<HreflangLink> hreflangLinks)
     {
         var lang = metadata.TryGetValue("lang", out var l) ? l : "en";
         var baseName = metadata.TryGetValue("translationOf", out var tOf) ? tOf : file.NameWithoutExtension;
@@ -295,7 +254,8 @@ public partial class Site
             hreflang_links = hreflangLinks,
             base_path = BasePath,
             menu,
-            tags
+            tags,
+            @params = metadata // every front-matter field, e.g. params.hero for a custom layout
         };
 
         return templateData;
@@ -457,12 +417,5 @@ public partial class Site
         {
             Warning($"{description} directory not found: {source}");
         }
-    }
-    
-    record MenuItem
-    {
-        public required string Title { get; init; }
-        public required string Url { get; init; }
-        public bool Hidden { get; init; }
     }
 }

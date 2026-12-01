@@ -22,14 +22,13 @@ public partial class Site
             return;
         }
 
-        var templateContent = (TemplateDirectory / "template.html").ReadAllText();
-        var menu = BuildMenu();
+        var menu = Menu();
 
         var tagsDir = OutputDirectory / "tags";
         tagsDir.CreateDirectory();
 
-        GenerateTagIndex(tagMap, templateContent, menu);
-        GenerateIndividualTagPages(tagMap, templateContent, menu);
+        GenerateTagIndex(tagMap, menu);
+        GenerateIndividualTagPages(tagMap, menu);
 
         Information("Tag pages generated: {Count} tags", tagMap.Count);
     }
@@ -75,7 +74,7 @@ public partial class Site
         return tagMap;
     }
 
-    private void GenerateTagIndex(Dictionary<string, List<TaggedPage>> tagMap, string templateContent, List<TagMenuItem> menu)
+    private void GenerateTagIndex(Dictionary<string, List<TaggedPage>> tagMap, object menu)
     {
         var sortedTags = tagMap.OrderBy(t => t.Key).ToList();
 
@@ -105,14 +104,14 @@ public partial class Site
             tags = Array.Empty<object>()
         };
 
-        var finalHtml = Template.Parse(templateContent).Render(templateData);
+        var finalHtml = Render(DefaultLayout, templateData);
         var outputFile = OutputDirectory / "tags.html";
         outputFile.WriteAllText(finalHtml);
 
         Information("Generated tag index: {File}", outputFile);
     }
 
-    private void GenerateIndividualTagPages(Dictionary<string, List<TaggedPage>> tagMap, string templateContent, List<TagMenuItem> menu)
+    private void GenerateIndividualTagPages(Dictionary<string, List<TaggedPage>> tagMap, object menu)
     {
         var postsPerPage = 10;
 
@@ -185,7 +184,7 @@ public partial class Site
                     tags = Array.Empty<object>()
                 };
 
-                var finalHtml = Template.Parse(templateContent).Render(templateData);
+                var finalHtml = Render(DefaultLayout, templateData);
 
                 if (page == 1)
                 {
@@ -205,52 +204,10 @@ public partial class Site
         }
     }
 
-    private List<TagMenuItem> BuildMenu()
-    {
-        var markdownFiles = InputDirectory.GlobFiles("**/*.md");
-        var datePattern = new System.Text.RegularExpressions.Regex(@"^\d{4}-\d{2}-\d{2}");
-        var menu = markdownFiles
-            .Where(file =>
-            {
-                var (m, _) = MarkdownService.ParseMarkdownFile(file);
-                return StatusOf(m) != ContentStatus.Excluded;
-            })
-            .Select(file =>
-            {
-                var slug = file.NameWithoutExtension;
-                var (metadata, _) = MarkdownService.ParseMarkdownFile(file);
-                var title = metadata.TryGetValue("title", out var t) && !string.IsNullOrWhiteSpace(t)
-                    ? t
-                    : slug;
-                var hidden = metadata.TryGetValue("menu", out var m)
-                             && m.Equals("false", StringComparison.OrdinalIgnoreCase);
-                return new TagMenuItem
-                {
-                    Title = title,
-                    Url = $"{slug}.html",
-                    Hidden = hidden
-                };
-            })
-            .Where(item => item.Url != "index.html" && item.Url != "404.html")
-            .Where(item => !item.Url.Replace(".html", "").Contains('.'))
-            .Where(item => !datePattern.IsMatch(item.Url))
-            .Where(item => !item.Hidden)
-            .ToList();
-
-        return menu;
-    }
-
     record TaggedPage
     {
         public required string Title { get; init; }
         public required string Url { get; init; }
         public required string Date { get; init; }
-    }
-
-    record TagMenuItem
-    {
-        public required string Title { get; init; }
-        public required string Url { get; init; }
-        public bool Hidden { get; init; }
     }
 }

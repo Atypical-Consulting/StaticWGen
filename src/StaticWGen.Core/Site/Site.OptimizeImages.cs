@@ -148,6 +148,18 @@ public partial class Site
                         catch { /* skip if can't read dimensions */ }
                     }
                 }
+
+                // Serve the WebP variant to browsers that take it: <picture><source type="image/webp"><img></picture>
+                // ponytail: one size per image; add width variants + srcset/sizes when pages need art direction.
+                var webp = Path.ChangeExtension(src, ".webp");
+                if (webp != src && img.ParentNode.Name != "picture" && !src.Contains("://") &&
+                    (OutputDirectory / webp.TrimStart('/')).FileExists())
+                {
+                    var picture = HtmlNode.CreateNode($"<picture><source srcset=\"{webp}\" type=\"image/webp\"></picture>");
+                    img.ParentNode.ReplaceChild(picture, img);
+                    picture.AppendChild(img);
+                    modified = true;
+                }
             }
 
             if (modified)
