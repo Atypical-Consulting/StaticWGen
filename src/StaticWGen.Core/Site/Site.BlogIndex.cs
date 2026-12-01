@@ -119,7 +119,7 @@ public partial class Site
             posts.Add(new BlogPost
             {
                 Title = metadata.TryGetValue("title", out var title) ? title : file.NameWithoutExtension,
-                Url = $"{BasePath}/{file.NameWithoutExtension}.html",
+                Url = $"{BasePath}/{PagePath(file)}",
                 Date = dateStr,
                 Description = metadata.TryGetValue("description", out var desc) ? desc : ""
             });

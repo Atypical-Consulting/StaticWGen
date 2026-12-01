@@ -26,7 +26,7 @@ public class ThemeFeaturesTests
             new Site(root) { SiteTitle = "T", SiteBaseUrl = "https://example.org", Theme = "custom" }.GenerateHtml();
 
             Assert.Equal("PAGE About by @me [Home][Docs]", (root / "output" / "about.html").ReadAllText().ReplaceLineEndings(""));
-            Assert.Equal("POST First by @me", (root / "output" / "2026-01-01-first.html").ReadAllText().ReplaceLineEndings(""));
+            Assert.Equal("POST First by @me", (root / "output" / "posts" / "2026-01-01-first.html").ReadAllText().ReplaceLineEndings(""));
             Assert.Equal("LANDING Big hero", (root / "output" / "index.html").ReadAllText().ReplaceLineEndings(""));
 
             (root / "input" / "about.md").WriteAllText("---\ntitle: About\nlayout: nope\n---\nHi");

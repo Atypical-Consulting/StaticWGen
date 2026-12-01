@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Nuke.Common;
 using Nuke.Common.IO;
@@ -10,30 +11,47 @@ namespace StaticWGen.Core;
 
 public partial class Site
 {
+    /// <summary>
+    /// Taxonomy pages: tags (from <c>keywords</c>), plus one per field listed in <see cref="Taxonomies"/>,
+    /// e.g. <c>categories: a, b</c> in front-matter gives categories.html and categories/a.html.
+    /// </summary>
     public void GenerateTagPages()
     {
-        Information("Generating tag pages...");
+        foreach (var taxonomy in AllTaxonomies())
+            GenerateTaxonomy(taxonomy);
+    }
 
-        var tagMap = CollectTags();
+    record Taxonomy(string Name, string Field, string Label);
+
+    IEnumerable<Taxonomy> AllTaxonomies() => Taxonomies
+        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Select(field => new Taxonomy(field.ToLowerInvariant(), field, CultureInfo.InvariantCulture.TextInfo.ToTitleCase(field)))
+        .Prepend(new Taxonomy("tags", "keywords", "Tag"));
+
+    void GenerateTaxonomy(Taxonomy taxonomy)
+    {
+        Information("Generating {Taxonomy} pages...", taxonomy.Name);
+
+        var tagMap = CollectTags(taxonomy);
 
         if (tagMap.Count == 0)
         {
-            Warning("No tags found. Skipping tag page generation.");
+            Warning("No {Taxonomy} found. Skipping {Taxonomy} page generation.", taxonomy.Name, taxonomy.Name);
             return;
         }
 
         var menu = Menu();
 
-        var tagsDir = OutputDirectory / "tags";
+        var tagsDir = OutputDirectory / taxonomy.Name;
         tagsDir.CreateDirectory();
 
-        GenerateTagIndex(tagMap, menu);
-        GenerateIndividualTagPages(tagMap, menu);
+        GenerateTagIndex(taxonomy, tagMap, menu);
+        GenerateIndividualTagPages(taxonomy, tagMap, menu);
 
-        Information("Tag pages generated: {Count} tags", tagMap.Count);
+        Information("{Taxonomy} pages generated: {Count} terms", taxonomy.Name, tagMap.Count);
     }
 
-    private Dictionary<string, List<TaggedPage>> CollectTags()
+    private Dictionary<string, List<TaggedPage>> CollectTags(Taxonomy taxonomy)
     {
         var tagMap = new Dictionary<string, List<TaggedPage>>(StringComparer.OrdinalIgnoreCase);
         var markdownFiles = InputDirectory.GlobFiles("**/*.md");
@@ -49,7 +67,7 @@ public partial class Site
             if (metadata.ContainsKey("translationOf") && file.NameWithoutExtension.Contains('.'))
                 continue;
 
-            if (!metadata.TryGetValue("keywords", out var keywordsStr) || string.IsNullOrWhiteSpace(keywordsStr))
+            if (!metadata.TryGetValue(taxonomy.Field, out var keywordsStr) || string.IsNullOrWhiteSpace(keywordsStr))
                 continue;
 
             var tags = keywordsStr.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -65,7 +83,7 @@ public partial class Site
                 tagMap[normalizedTag].Add(new TaggedPage
                 {
                     Title = pageTitle,
-                    Url = $"{BasePath}/{file.NameWithoutExtension}.html",
+                    Url = $"{BasePath}/{PagePath(file)}",
                     Date = pageDate
                 });
             }
@@ -74,14 +92,14 @@ public partial class Site
         return tagMap;
     }
 
-    private void GenerateTagIndex(Dictionary<string, List<TaggedPage>> tagMap, object menu)
+    private void GenerateTagIndex(Taxonomy taxonomy, Dictionary<string, List<TaggedPage>> tagMap, object menu)
     {
         var sortedTags = tagMap.OrderBy(t => t.Key).ToList();
 
-        var tagListHtml = "<h1>Tags</h1>\n<div style=\"display: flex; flex-wrap: wrap; gap: 0.5rem;\">\n";
+        var tagListHtml = $"<h1>{IndexTitle(taxonomy)}</h1>\n<div style=\"display: flex; flex-wrap: wrap; gap: 0.5rem;\">\n";
         foreach (var tag in sortedTags)
         {
-            tagListHtml += $"  <a href=\"{BasePath}/tags/{Uri.EscapeDataString(tag.Key)}.html\" " +
+            tagListHtml += $"  <a href=\"{BasePath}/{taxonomy.Name}/{Uri.EscapeDataString(tag.Key)}.html\" " +
                            $"style=\"display: inline-block; padding: 0.25rem 0.75rem; " +
                            $"border-radius: 1rem; text-decoration: none;\">" +
                            $"{tag.Key} ({tag.Value.Count})</a>\n";
@@ -91,13 +109,13 @@ public partial class Site
         var templateData = new
         {
             site_title = SiteTitle,
-            page_title = "Tags",
-            description = "Browse all tags",
+            page_title = IndexTitle(taxonomy),
+            description = $"Browse all {taxonomy.Name}",
             keywords = "",
             author = "",
             date = "",
             content = tagListHtml,
-            page_url = $"{SiteBaseUrl.TrimEnd('/')}/tags.html",
+            page_url = $"{SiteBaseUrl.TrimEnd('/')}/{taxonomy.Name}.html",
             image_url = "",
             base_path = BasePath,
             menu,
@@ -105,13 +123,13 @@ public partial class Site
         };
 
         var finalHtml = Render(DefaultLayout, templateData);
-        var outputFile = OutputDirectory / "tags.html";
+        var outputFile = OutputDirectory / $"{taxonomy.Name}.html";
         outputFile.WriteAllText(finalHtml);
 
         Information("Generated tag index: {File}", outputFile);
     }
 
-    private void GenerateIndividualTagPages(Dictionary<string, List<TaggedPage>> tagMap, object menu)
+    private void GenerateIndividualTagPages(Taxonomy taxonomy, Dictionary<string, List<TaggedPage>> tagMap, object menu)
     {
         var postsPerPage = 10;
 
@@ -127,7 +145,7 @@ public partial class Site
                     .Take(postsPerPage)
                     .ToList();
 
-                var contentHtml = $"<h1>Posts tagged \"{tag}\"{(page > 1 ? $" — Page {page}" : "")}</h1>\n<ul>\n";
+                var contentHtml = $"<h1>{TermTitle(taxonomy, tag)}{(page > 1 ? $" — Page {page}" : "")}</h1>\n<ul>\n";
                 foreach (var post in pagePosts)
                 {
                     var dateDisplay = !string.IsNullOrEmpty(post.Date) ? $" ({post.Date})" : "";
@@ -138,7 +156,7 @@ public partial class Site
                 // Pagination nav
                 if (totalPages > 1)
                 {
-                    var basePath = $"{BasePath}/tags/{Uri.EscapeDataString(tag)}";
+                    var basePath = $"{BasePath}/{taxonomy.Name}/{Uri.EscapeDataString(tag)}";
                     var prevUrl = page > 1
                         ? (page == 2 ? $"{basePath}.html" : $"{basePath}/page/{page - 1}.html")
                         : "";
@@ -156,18 +174,18 @@ public partial class Site
                     contentHtml += "  </ul>\n</nav>\n";
                 }
 
-                contentHtml += $"<p><a href=\"{BasePath}/tags.html\">&larr; All tags</a></p>";
+                contentHtml += $"<p><a href=\"{BasePath}/{taxonomy.Name}.html\">&larr; All {taxonomy.Name}</a></p>";
 
                 var escapedTag = Uri.EscapeDataString(tag);
                 var pageUrl = page == 1
-                    ? $"{SiteBaseUrl.TrimEnd('/')}/tags/{escapedTag}.html"
-                    : $"{SiteBaseUrl.TrimEnd('/')}/tags/{escapedTag}/page/{page}.html";
+                    ? $"{SiteBaseUrl.TrimEnd('/')}/{taxonomy.Name}/{escapedTag}.html"
+                    : $"{SiteBaseUrl.TrimEnd('/')}/{taxonomy.Name}/{escapedTag}/page/{page}.html";
 
                 var templateData = new
                 {
                     site_title = SiteTitle,
-                    page_title = page == 1 ? $"Tag: {tag}" : $"Tag: {tag} — Page {page}",
-                    description = $"Posts tagged with {tag}",
+                    page_title = page == 1 ? $"{taxonomy.Label}: {tag}" : $"{taxonomy.Label}: {tag} — Page {page}",
+                    description = taxonomy.Name == "tags" ? $"Posts tagged with {tag}" : $"{taxonomy.Label}: {tag}",
                     keywords = tag,
                     author = "",
                     date = "",
@@ -188,13 +206,13 @@ public partial class Site
 
                 if (page == 1)
                 {
-                    var outputFile = OutputDirectory / "tags" / $"{tag}.html";
+                    var outputFile = OutputDirectory / taxonomy.Name / $"{tag}.html";
                     outputFile.WriteAllText(finalHtml);
                     Information("Generated tag page: {File}", outputFile);
                 }
                 else
                 {
-                    var pageDir = OutputDirectory / "tags" / tag / "page";
+                    var pageDir = OutputDirectory / taxonomy.Name / tag / "page";
                     pageDir.CreateDirectory();
                     var outputFile = pageDir / $"{page}.html";
                     outputFile.WriteAllText(finalHtml);
@@ -203,6 +221,11 @@ public partial class Site
             }
         }
     }
+
+    static string IndexTitle(Taxonomy taxonomy) => CultureInfo.InvariantCulture.TextInfo.ToTitleCase(taxonomy.Name);
+
+    static string TermTitle(Taxonomy taxonomy, string term) =>
+        taxonomy.Name == "tags" ? $"Posts tagged \"{term}\"" : $"{taxonomy.Label}: {term}";
 
     record TaggedPage
     {

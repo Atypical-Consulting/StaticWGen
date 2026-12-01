@@ -23,6 +23,9 @@ public partial class Site(AbsolutePath rootDirectory)
     public string Theme { get; set; } = "default";
     public string DefaultImageUrl { get; set; } = "";
     public bool IncludeDrafts { get; set; }
+
+    /// <summary>Taxonomies besides tags: front-matter fields with comma-separated terms, e.g. "categories, series".</summary>
+    public string Taxonomies { get; set; } = "";
     public bool ContinueOnError { get; set; }
 
     // Analytics
@@ -83,6 +86,7 @@ public partial class Site(AbsolutePath rootDirectory)
         Clean();
         GenerateHtml();
         GenerateBlogIndex();
+        GenerateSectionIndexes();
         GenerateTagPages();
         GenerateFeed();
         GenerateRobotsTxt();

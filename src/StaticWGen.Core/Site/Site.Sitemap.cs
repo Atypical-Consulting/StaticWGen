@@ -34,7 +34,7 @@ public partial class Site
             var fileName = file.NameWithoutExtension;
 
             // Try to get metadata from matching input markdown file
-            var metadata = TryGetMetadataForPage(fileName);
+            var metadata = TryGetMetadataForPage(relativePath);
 
             // Determine lastmod
             var lastmod = GetLastModified(file, metadata);
@@ -77,11 +77,11 @@ public partial class Site
             sitemapPath, urlElements.Count);
     }
 
-    private Dictionary<string, string> TryGetMetadataForPage(string fileName)
+    private Dictionary<string, string> TryGetMetadataForPage(string relativePath)
     {
-        // Pages are flattened to <slug>.html, wherever their Markdown sits under input/.
-        var mdFile = InputDirectory.GlobFiles($"**/{fileName}.md").FirstOrDefault();
-        if (mdFile is not null)
+        // Output mirrors input/: docs/setup.html comes from input/docs/setup.md.
+        var mdFile = InputDirectory / Path.ChangeExtension(relativePath, ".md");
+        if (mdFile.FileExists())
         {
             var (metadata, _) = MarkdownService.ParseMarkdownFile(mdFile);
             return metadata;
@@ -109,7 +109,7 @@ public partial class Site
         // Auto-assign based on page type
         if (changefreq == null || priority < 0)
         {
-            if (fileName == "index")
+            if (relativePath == "index.html")
             {
                 changefreq ??= "weekly";
                 if (priority < 0) priority = 1.0;

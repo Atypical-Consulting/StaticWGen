@@ -65,7 +65,7 @@ jobs:
           cd cli-site
           "$sw" new-post "Hello CLI" --tags "ci"
           "$sw" build --include-drafts
-          grep -q "Hello CLI" output/*-hello-cli.html
+          grep -q "Hello CLI" output/posts/*-hello-cli.html
           if "$sw" build --no-such-setting x; then echo "unknown setting must fail"; exit 1; fi
 
       - name: Upload build artifact

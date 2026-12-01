@@ -57,7 +57,7 @@ public partial class Site
             entries.Add(new FeedEntry
             {
                 Title = metadata.TryGetValue("title", out var title) ? title : file.NameWithoutExtension,
-                Link = $"{baseUrl}/{file.NameWithoutExtension}.html",
+                Link = $"{baseUrl}/{PagePath(file)}",
                 Summary = metadata.TryGetValue("description", out var desc) ? desc : "",
                 Author = metadata.TryGetValue("author", out var author) ? author : FeedAuthor,
                 Published = date

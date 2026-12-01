@@ -4,7 +4,7 @@ description: "Contribute to StaticWGen, report issues, or get help from the comm
 author: "Philippe Matray"
 date: "2024-09-13"
 keywords: "contact, contribute, open source, github, community"
-image: "./assets/logo-wgen.webp"
+image: "/assets/logo-wgen.webp"
 ---
 # Get Involved
 

@@ -4,7 +4,7 @@ description: "Learn about the architecture, features, and philosophy behind Stat
 author: "Philippe Matray"
 date: "2024-09-13"
 keywords: "about, architecture, features, nuke, markdig, pico css, static site generator"
-image: "./assets/logo-wgen.webp"
+image: "/assets/logo-wgen.webp"
 lang: en
 translationOf: about
 ---

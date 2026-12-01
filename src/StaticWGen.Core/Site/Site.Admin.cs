@@ -63,7 +63,7 @@ public partial class Site
         site_url: http://localhost:PORT
         display_url: http://localhost:PORT
         media_folder: input/assets
-        public_folder: ./assets
+        public_folder: /assets # root-relative: right from any folder, and base_path-aware
         collections:
           - name: posts
             label: Posts

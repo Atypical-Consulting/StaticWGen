@@ -62,7 +62,7 @@ public class AdminCmsTests
             crossSite.Headers.Add("Origin", "https://evil.example");
             Assert.Equal(HttpStatusCode.Forbidden, (await http.SendAsync(crossSite, ct)).StatusCode);
 
-            var page = root / "output" / "2026-01-01-from-the-cms.html";
+            var page = root / "output" / "posts" / "2026-01-01-from-the-cms.html";
             for (var i = 0; i < 60 && !page.FileExists(); i++)
                 await Task.Delay(500, ct);
             Assert.Contains("Hello from the CMS.", page.ReadAllText());

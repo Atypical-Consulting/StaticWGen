@@ -30,7 +30,7 @@ public partial class Site
             ValidateHtmlStructure(doc, relativePath.ToString(), errors, warnings);
             ValidateAccessibility(doc, relativePath.ToString(), errors, warnings);
             ValidateSeoMeta(doc, relativePath.ToString(), errors, warnings);
-            ValidateInternalLinks(doc, relativePath.ToString(), htmlFiles, errors, warnings);
+            ValidateInternalLinks(doc, file, htmlFiles, errors, warnings);
         }
 
         ValidateSitemapCoverage(htmlFiles, warnings);
@@ -147,7 +147,7 @@ public partial class Site
             warnings.Add($"[SEO] {file}: Missing og:image meta tag");
     }
 
-    private void ValidateInternalLinks(HtmlDocument doc, string file, IReadOnlyCollection<AbsolutePath> allHtmlFiles, List<string> errors, List<string> warnings)
+    private void ValidateInternalLinks(HtmlDocument doc, AbsolutePath file, IReadOnlyCollection<AbsolutePath> allHtmlFiles, List<string> errors, List<string> warnings)
     {
         var links = doc.DocumentNode.SelectNodes("//a[@href]");
         if (links == null) return;
@@ -155,34 +155,14 @@ public partial class Site
         foreach (var link in links)
         {
             var href = link.GetAttributeValue("href", "");
-            if (string.IsNullOrEmpty(href) || href.StartsWith("http") || href.StartsWith("mailto:") || href.StartsWith("#") || href.StartsWith("data:"))
+            if (string.IsNullOrEmpty(href) || href.StartsWith('#'))
                 continue;
 
-            // Internal link - check if target exists
-            var cleanHref = href.Split('#')[0].Split('?')[0];
-            if (string.IsNullOrEmpty(cleanHref) || cleanHref == "/")
+            // Relative links resolve from the page's folder, "/x" and "{base_path}/x" from the site root.
+            var target = OutputFileFor(file, href);
+            if (target is null || File.Exists(target) || File.Exists(target / "index.html"))
                 continue;
-
-            // Skip links that point to the base path root (e.g., "/StaticWGen/")
-            var basePath = BasePath;
-            if (!string.IsNullOrEmpty(basePath) &&
-                (cleanHref == basePath || cleanHref == basePath + "/"))
-                continue;
-
-            // Decode URL-encoded characters (e.g., %20 -> space, %23 -> #)
-            var decodedHref = Uri.UnescapeDataString(cleanHref).TrimStart('/');
-
-            // Strip BasePath prefix if present (e.g., "StaticWGen/contact.html" -> "contact.html")
-            var basePathTrimmed = BasePath.TrimStart('/');
-            if (!string.IsNullOrEmpty(basePathTrimmed) && decodedHref.StartsWith(basePathTrimmed + "/"))
-                decodedHref = decodedHref.Substring(basePathTrimmed.Length + 1);
-
-            // Check if the target file exists on disk
-            var fullPath = OutputDirectory / decodedHref;
-            if (!File.Exists(fullPath))
-            {
-                errors.Add($"[LINK] {file}: Broken internal link: {href}");
-            }
+            errors.Add($"[LINK] {OutputDirectory.GetRelativePathTo(file)}: Broken internal link: {href}");
         }
     }
 
