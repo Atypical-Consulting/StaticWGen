@@ -95,6 +95,24 @@ staticwgen build                                # output/ + site.zip, fails on v
 
 Every site setting is both an option and a key of `staticwgen.yaml` (`--site-base-url` / `site_base_url`, `--theme`, `--include-drafts`, `--minify-html false`, …); options override the file. `staticwgen --help` lists the commands.
 
+#### AI agents: `staticwgen mcp`
+
+`staticwgen mcp` serves the site as [Model Context Protocol](https://modelcontextprotocol.io) tools over stdio, so an agent (Claude Desktop, Claude Code, VS Code, …) can write and publish content:
+
+| Tool | Does |
+|---|---|
+| `list_content` | Markdown files under `input/` with title, date and status (Published, Draft, Scheduled, Archived) |
+| `read_page` / `write_page` | Read or create/replace a Markdown file (only `.md` inside `input/`) |
+| `new_post` | A dated draft post |
+| `build` | The full build with validation; returns the log, or the validation errors |
+| `list_themes` | The themes, current one marked |
+
+```bash
+claude mcp add staticwgen -- staticwgen mcp --root /path/to/my-site
+```
+
+Other clients: command `staticwgen`, args `["mcp", "--root", "/path/to/my-site"]`.
+
 The rest of this README uses `./build.sh`, the NUKE front-end of this repository, which takes the same settings as `--parameters`.
 
 ### 1. Create your site from the template
