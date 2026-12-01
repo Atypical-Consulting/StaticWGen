@@ -66,6 +66,7 @@ public partial class Site
 
         return entries
             .OrderByDescending(e => e.Published)
+            .ThenBy(e => e.Link, StringComparer.Ordinal) // same-day posts: stable order, not disk order
             .Take(20)
             .ToList();
     }
