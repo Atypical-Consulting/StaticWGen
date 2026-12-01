@@ -12,6 +12,7 @@ const string Usage = """
       new <dir>          Create a site in <dir>: themes/, input/ and staticwgen.yaml
       build              Generate the site into output/ (validated, minified, zipped)
       serve              Build, then serve on --port (default 3000) and rebuild on change
+                         --admin: a no-code content editor (Decap CMS) at /admin/
       new-post <title>   Add a dated post to input/   (--tags "a, b" --author "Me")
       new-page <title>   Add a page to input/
       mcp                MCP server on stdio: content, build and themes as tools for AI agents

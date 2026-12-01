@@ -79,8 +79,9 @@ public partial class Site
 
     private Dictionary<string, string> TryGetMetadataForPage(string fileName)
     {
-        var mdFile = InputDirectory / $"{fileName}.md";
-        if (mdFile.FileExists())
+        // Pages are flattened to <slug>.html, wherever their Markdown sits under input/.
+        var mdFile = InputDirectory.GlobFiles($"**/{fileName}.md").FirstOrDefault();
+        if (mdFile is not null)
         {
             var (metadata, _) = MarkdownService.ParseMarkdownFile(mdFile);
             return metadata;

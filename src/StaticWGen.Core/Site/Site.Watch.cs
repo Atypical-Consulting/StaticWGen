@@ -31,6 +31,8 @@ public partial class Site
         httpThread.Start();
 
         Information("Serving at http://localhost:{Port}", Port);
+        if (Admin)
+            Information("Content manager at http://localhost:{Port}/admin/", Port);
         Information("Watching input/ and {Theme} for changes...", TemplateDirectory);
         Information("Press Ctrl+C to stop.");
 
@@ -249,7 +251,8 @@ public partial class Site
 
                 try
                 {
-                    if (request.Url!.AbsolutePath == "/__reload")
+                    if (Admin && HandleAdmin(context)) { }
+                    else if (request.Url!.AbsolutePath == "/__reload")
                     {
                         var versionBytes = Encoding.UTF8.GetBytes(_reloadVersion.ToString());
                         response.ContentType = "text/plain";

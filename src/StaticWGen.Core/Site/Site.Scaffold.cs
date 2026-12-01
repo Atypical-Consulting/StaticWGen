@@ -19,7 +19,7 @@ public partial class Site
         var slug = GenerateSlug(title);
         var date = DateTime.Today.ToString("yyyy-MM-dd");
         var fileName = $"{date}-{slug}.md";
-        var filePath = InputDirectory / fileName;
+        var filePath = InputDirectory / "posts" / fileName;
 
         Assert.True(!filePath.FileExists(), $"File already exists: {fileName}");
 

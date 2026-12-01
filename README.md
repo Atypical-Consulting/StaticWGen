@@ -90,6 +90,7 @@ staticwgen new my-site --site-title "My Site"   # themes/, input/, staticwgen.ya
 cd my-site
 staticwgen new-post "Hello world" --tags "dotnet, web"
 staticwgen serve                                # http://localhost:3000, rebuilds on change
+staticwgen serve --admin                        # + a no-code editor at /admin/
 staticwgen build                                # output/ + site.zip, fails on validation errors
 ```
 
@@ -254,7 +255,11 @@ Example `.nuke/parameters.json`:
 
 ### Creating pages
 
-Add Markdown files to the `input/` directory. Each `.md` file becomes an HTML page.
+Add Markdown files to the `input/` directory. Each `.md` file becomes an HTML page named after the file, wherever it sits under `input/`. Blog posts are the date-prefixed files (`2026-03-01-my-post.md`), kept in `input/posts/` by convention; everything else is a page.
+
+### Editing without code: `staticwgen serve --admin`
+
+`staticwgen serve --admin` adds a content manager ([Decap CMS](https://decapcms.org)) at `http://localhost:3000/admin/`: forms for posts and pages, a rich-text/Markdown editor, an image library on `input/assets/`. Saving writes the Markdown file and the preview rebuilds live. No Node, no account: StaticWGen answers Decap's local-backend API itself, for `input/` only and same-origin requests only. Commit and push as usual to publish.
 
 ### Scaffolding new content
 
