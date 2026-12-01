@@ -5,7 +5,6 @@ using Serilog;
 using StaticWGen.Core;
 using YamlDotNet.RepresentationModel;
 
-const string ConfigFile = "staticwgen.yaml";
 const string Usage = """
     Usage: staticwgen <command> [options]
 
@@ -15,11 +14,12 @@ const string Usage = """
       serve              Build, then serve on --port (default 3000) and rebuild on change
       new-post <title>   Add a dated post to input/   (--tags "a, b" --author "Me")
       new-page <title>   Add a page to input/
+      mcp                MCP server on stdio: content, build and themes as tools for AI agents
 
     Every site setting is both an option and a staticwgen.yaml key, e.g.
       --site-title / site_title    --site-base-url / site_base_url    --theme / theme
       --include-drafts             --port 8080                        --minify-html false
-    Options override staticwgen.yaml. Run commands from the site's folder.
+    Options override staticwgen.yaml. Run commands from the site's folder, or pass --root <dir>.
     """;
 
 Log.Logger = new LoggerConfiguration().WriteTo.Console(outputTemplate: "{Message:lj}{NewLine}{Exception}").CreateLogger();
@@ -34,6 +34,8 @@ try
 {
     var command = args[0];
     var (positional, options) = Parse(args[1..]);
+    if (Take(options, "root") is { Length: > 0 } root)
+        Directory.SetCurrentDirectory(root);
     switch (command)
     {
         case "new":
@@ -54,6 +56,9 @@ try
             var title = Single(positional, $"{command} <title>");
             if (command == "new-post") LoadSite(options).NewPost(title, tags, author);
             else LoadSite(options).NewPage(title, tags, author);
+            return 0;
+        case "mcp":
+            await McpTools.Serve();
             return 0;
         default:
             throw new ArgumentException($"Unknown command '{command}'. Run 'staticwgen --help'.");
@@ -88,38 +93,6 @@ static void CreateSite(string dir, Dictionary<string, string> options)
     Log.Information("Created {Root}. Next: cd {Dir} && staticwgen serve", root, dir);
 }
 
-// Site settings: staticwgen.yaml first, then command-line options on top.
-static Site LoadSite(Dictionary<string, string> options)
-{
-    var root = (AbsolutePath)Directory.GetCurrentDirectory();
-    var settings = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
-    if ((root / ConfigFile).FileExists())
-    {
-        var yaml = new YamlStream();
-        yaml.Load(new StringReader((root / ConfigFile).ReadAllText()));
-        if (yaml.Documents.FirstOrDefault()?.RootNode is YamlMappingNode map)
-            foreach (var (key, value) in map.Children)
-                settings[key.ToString()] = value.ToString();
-    }
-    foreach (var (key, value) in options)
-        settings[key] = value;
-
-    var site = new Site(root);
-    var properties = typeof(Site).GetProperties(BindingFlags.Public | BindingFlags.Instance)
-        .Where(p => p.CanWrite)
-        .ToDictionary(p => p.Name, StringComparer.OrdinalIgnoreCase);
-
-    foreach (var (key, value) in settings)
-    {
-        var name = key.Replace("-", "").Replace("_", "");
-        if (!properties.TryGetValue(name, out var property))
-            throw new ArgumentException($"Unknown setting '{key}'. Run 'staticwgen --help'.");
-        property.SetValue(site, Convert.ChangeType(value, property.PropertyType, CultureInfo.InvariantCulture));
-    }
-    return site;
-}
-
 // args after the command: `--name value`, a bare `--flag` (= true), or positional values.
 static (List<string> Positional, Dictionary<string, string> Options) Parse(string[] rest)
 {
@@ -144,3 +117,40 @@ static string Take(Dictionary<string, string> options, string name) =>
 
 static string Single(List<string> positional, string usage) =>
     positional.Count == 1 ? positional[0] : throw new ArgumentException($"Usage: staticwgen {usage}");
+
+partial class Program
+{
+    const string ConfigFile = "staticwgen.yaml";
+
+    // Site settings: staticwgen.yaml first, then command-line options on top.
+    internal static Site LoadSite(Dictionary<string, string> options)
+    {
+        var root = (AbsolutePath)Directory.GetCurrentDirectory();
+        var settings = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        if ((root / ConfigFile).FileExists())
+        {
+            var yaml = new YamlStream();
+            yaml.Load(new StringReader((root / ConfigFile).ReadAllText()));
+            if (yaml.Documents.FirstOrDefault()?.RootNode is YamlMappingNode map)
+                foreach (var (key, value) in map.Children)
+                    settings[key.ToString()] = value.ToString();
+        }
+        foreach (var (key, value) in options)
+            settings[key] = value;
+
+        var site = new Site(root);
+        var properties = typeof(Site).GetProperties(BindingFlags.Public | BindingFlags.Instance)
+            .Where(p => p.CanWrite)
+            .ToDictionary(p => p.Name, StringComparer.OrdinalIgnoreCase);
+
+        foreach (var (key, value) in settings)
+        {
+            var name = key.Replace("-", "").Replace("_", "");
+            if (!properties.TryGetValue(name, out var property))
+                throw new ArgumentException($"Unknown setting '{key}'. Run 'staticwgen --help'.");
+            property.SetValue(site, Convert.ChangeType(value, property.PropertyType, CultureInfo.InvariantCulture));
+        }
+        return site;
+    }
+}
