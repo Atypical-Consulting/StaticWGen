@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.3.0](https://github.com/Atypical-Consulting/StaticWGen/compare/v0.2.0...v0.3.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* pages in sub-folders of input/ keep their folder in the URL (input/posts/x.md is now /posts/x.html instead of /x.html).
+
+### Added
+
+* **cli:** ship the generator as the staticwgen dotnet tool ([#152](https://github.com/Atypical-Consulting/StaticWGen/issues/152)) ([50a0a78](https://github.com/Atypical-Consulting/StaticWGen/commit/50a0a784b31a0e9e6a164554952a93ec82860c85))
+* **cli:** staticwgen mcp, the site as MCP tools for AI agents ([#153](https://github.com/Atypical-Consulting/StaticWGen/issues/153)) ([7624fde](https://github.com/Atypical-Consulting/StaticWGen/commit/7624fdea3c6942482b5f3aa7ed198188e629b224))
+* sections, section index pages and configurable taxonomies ([#156](https://github.com/Atypical-Consulting/StaticWGen/issues/156)) ([c913ef0](https://github.com/Atypical-Consulting/StaticWGen/commit/c913ef048e96fc362c6e6bdbca230b6d7e1ad0a2))
+* staticwgen serve --admin, a no-code editor with Decap CMS ([#154](https://github.com/Atypical-Consulting/StaticWGen/issues/154)) ([0eb82cd](https://github.com/Atypical-Consulting/StaticWGen/commit/0eb82cdaa2edfd07014b935737c549602c1fad97))
+* **themes:** layouts, partials, data files, data menus and WebP pictures ([#155](https://github.com/Atypical-Consulting/StaticWGen/issues/155)) ([e381227](https://github.com/Atypical-Consulting/StaticWGen/commit/e381227eae6c850082f0a915083084153846cb1b))
+
+
+### Changed
+
+* move the generator engine from the NUKE build into StaticWGen.Core ([#150](https://github.com/Atypical-Consulting/StaticWGen/issues/150)) ([cd765ab](https://github.com/Atypical-Consulting/StaticWGen/commit/cd765abc9389c73cf988808e3ae75d031d726823))
+
 ## [0.2.0](https://github.com/Atypical-Consulting/StaticWGen/compare/v0.1.1...v0.2.0) (2026-11-24)
 
 
