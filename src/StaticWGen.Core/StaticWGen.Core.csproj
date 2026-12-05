@@ -18,9 +18,9 @@
     <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
     <PackageReference Include="Nuke.Utilities" Version="10.1.0" />
     <PackageReference Include="Nuke.Utilities.IO.Globbing" Version="10.1.0" />
-    <PackageReference Include="Serilog" Version="4.4.0" />
-    <PackageReference Include="SkiaSharp" Version="4.157.0" />
-    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.157.0" />
+    <PackageReference Include="Serilog" Version="4.4.1" />
+    <PackageReference Include="SkiaSharp" Version="4.158.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.158.0" />
     <PackageReference Include="WebMarkupMin.Core" Version="2.24.2" />
   </ItemGroup>
 
