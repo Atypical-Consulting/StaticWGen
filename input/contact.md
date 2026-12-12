@@ -34,7 +34,7 @@ git clone https://github.com/Atypical-Consulting/StaticWGen.git
 cd StaticWGen
 
 # Build and generate the site
-nuke
+dotnet run build.cs -- build-website
 
 # The generated site is in /output
 ```
@@ -43,8 +43,8 @@ nuke
 
 ```
 StaticWGen/
-  build/          # NUKE build interfaces (C#)
-  src/            # Core library (Markdown processing)
+  build.cs        # Isotope build: restore, test, build-website, watch...
+  src/            # Core library (Markdown processing) and the CLI tool
   input/          # Content files (Markdown + assets)
   themes/         # Scriban HTML templates and assets
   output/         # Generated static site

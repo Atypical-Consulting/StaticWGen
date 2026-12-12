@@ -1,14 +1,14 @@
 ---
 title: "StaticWGen"
-description: "A modern static website generator powered by .NET, NUKE, and Markdig. Write in Markdown, deploy anywhere."
+description: "A modern static website generator powered by .NET, Isotope, and Markdig. Write in Markdown, deploy anywhere."
 author: "Philippe Matray"
 date: "2024-09-13"
-keywords: "static website, generator, nuke, c#, markdig, .net, open source"
+keywords: "static website, generator, isotope, c#, markdig, .net, open source"
 image: "/assets/logo-wgen.webp"
 ---
 # Your Content, Beautifully Rendered
 
-StaticWGen transforms Markdown into fast, elegant static websites. Built on the .NET ecosystem with NUKE build automation and Markdig parsing, it gives you everything you need --- and nothing you don't.
+StaticWGen transforms Markdown into fast, elegant static websites. Built on the .NET ecosystem with an Isotope `build.cs` and Markdig parsing, it gives you everything you need --- and nothing you don't.
 
 <img src="./assets/logo-wgen.webp" alt="StaticWGen Logo" style="max-width: 300px;">
 
@@ -26,9 +26,10 @@ Static sites are fast, secure, and easy to deploy. But most generators force you
 ```bash
 # Clone the repository
 git clone https://github.com/Atypical-Consulting/StaticWGen.git
+cd StaticWGen
 
 # Generate the site
-nuke
+dotnet run build.cs -- build-website
 
 # That's it. Your site is in /output.
 ```
@@ -52,7 +53,7 @@ nuke
 
 ```mermaid
 graph LR
-    A[Markdown Files] --> B[NUKE Build]
+    A[Markdown Files] --> B[build.cs]
     B --> C[Markdig Parser]
     C --> D[Scriban Templates]
     D --> E[Static HTML]
@@ -64,7 +65,7 @@ graph LR
 
 ## Built With
 
-- **[NUKE](https://nuke.build)** --- cross-platform C# build automation
+- **[Isotope](https://www.nuget.org/packages/Isotope.DotNet)** --- the whole build in one C# file, `build.cs`
 - **[Markdig](https://github.com/xoofx/markdig)** --- fast, extensible Markdown parser
 - **[Pico CSS](https://picocss.com)** --- minimal, semantic CSS framework
 - **[Prism.js](https://prismjs.com)** --- lightweight syntax highlighting

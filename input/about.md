@@ -3,7 +3,7 @@ title: "About"
 description: "Learn about the architecture, features, and philosophy behind StaticWGen."
 author: "Philippe Matray"
 date: "2024-09-13"
-keywords: "about, architecture, features, nuke, markdig, pico css, static site generator"
+keywords: "about, architecture, features, isotope, markdig, pico css, static site generator"
 image: "/assets/logo-wgen.webp"
 lang: en
 translationOf: about
@@ -14,7 +14,7 @@ StaticWGen is a static website generator built entirely on the .NET stack. It wa
 
 ## Architecture
 
-The build pipeline is orchestrated by NUKE and follows a clear, composable design:
+The build pipeline lives in the `StaticWGen.Core` library and follows a clear, composable design:
 
 ```mermaid
 flowchart TB
@@ -48,29 +48,26 @@ flowchart TB
 
 ## The Build System
 
-Each step in the pipeline is a composable NUKE interface. This means you can extend or override any part independently:
+The build is a single C# file, `build.cs`, run with `dotnet run build.cs -- <target>`. Each target is a thin front-end over the `Site` class of `StaticWGen.Core`, so the same pipeline also runs from the `staticwgen` CLI tool:
 
 ```csharp
-// Each pipeline step is a composable interface
-public interface IGenerateWebsite : INukeBuild
-{
-    Target GenerateHtml => _ => _
-        .Executes(() =>
-        {
-            // Parse Markdown, apply templates, write HTML
-        });
-}
+// build.cs: every [Target] method is a target, named in kebab case
+[Target]
+Step BuildWebsite() => Do(() => Site.Build());   // dotnet run build.cs -- build-website
 
-public interface IGenerateTagPages : INukeBuild
+[Target]
+Step Watch() => Do(() =>                          // dotnet run build.cs -- watch
 {
-    Target GenerateTagPages => _ => _
-        .TriggeredBy<IGenerateWebsite>(x => x.GenerateHtml)
-        .Executes(() =>
-        {
-            // Extract tags, generate per-tag pages
-        });
-}
+    var site = Site;
+    site.Build();
+    site.Watch();
+});
+
+[Target, After(nameof(BuildWebsite))]             // runs build-website first
+Cmd BuildDockerImage() => new("docker", "build", "--tag", $"{ImageName}:{VersionTag}", ".");
 ```
+
+Options such as `--site-title` or `--theme` can also be set as `ISOTOPE_*` environment variables or in a `.env` file.
 
 ## Markdown Extensions
 
