@@ -70,7 +70,7 @@ public class AdminCmsTests
         finally
         {
             serve.Kill(entireProcessTree: true);
-            await serve.WaitForExitAsync();
+            await serve.WaitForExitAsync(TestContext.Current.CancellationToken);
             root.DeleteDirectory();
         }
     }

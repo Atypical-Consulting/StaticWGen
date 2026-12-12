@@ -1,0 +1,8 @@
+<Project>
+  <!-- Portfolio decisions every project follows: docs/adr/0019, 0020 and 0022. -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>
