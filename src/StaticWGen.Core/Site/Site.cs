@@ -109,10 +109,10 @@ public partial class Site(AbsolutePath rootDirectory)
         var errors = new List<string>();
 
         if (string.IsNullOrEmpty(SiteTitle))
-            errors.Add("SiteTitle is required: --site-title, or site_title in staticwgen.yaml (NUKE: .nuke/parameters.json, NUKE_SITE_TITLE).");
+            errors.Add("SiteTitle is required: --site-title, or site_title in staticwgen.yaml (build.cs: ISOTOPE_SITE_TITLE).");
 
         if (string.IsNullOrEmpty(SiteBaseUrl))
-            errors.Add("SiteBaseUrl is required: --site-base-url, or site_base_url in staticwgen.yaml (NUKE: .nuke/parameters.json, NUKE_SITE_BASE_URL).");
+            errors.Add("SiteBaseUrl is required: --site-base-url, or site_base_url in staticwgen.yaml (build.cs: ISOTOPE_SITE_BASE_URL).");
         else if (!Uri.IsWellFormedUriString(SiteBaseUrl, UriKind.Absolute))
             errors.Add($"SiteBaseUrl must be a valid absolute URL, got: {SiteBaseUrl}");
 

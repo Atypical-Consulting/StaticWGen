@@ -1,5 +1,4 @@
 external
-nuke-global.*
 .env
 build-report.json
 
@@ -59,3 +58,4 @@ _dotTrace*
 # Tests
 *.received.txt
 site.zip
+/artifacts

@@ -15,7 +15,7 @@ body:
       label: Steps to Reproduce
       description: Steps to reproduce the behavior.
       placeholder: |
-        1. Run `./build.sh ...`
+        1. Run `dotnet run build.cs -- ...`
         2. Open '...'
         3. See error
     validations:

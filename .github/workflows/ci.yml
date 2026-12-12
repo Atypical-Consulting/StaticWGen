@@ -19,20 +19,16 @@ jobs:
         with:
           dotnet-version: '11.0.x'
 
-      - name: Restore NuGet packages
-        run: dotnet restore
-
-      - name: Run tests
-        run: dotnet test --project tests/StaticWGen.Tests/StaticWGen.Tests.csproj --verbosity normal
+      - name: Restore, compile and test
+        run: dotnet run build.cs -- test
 
       # Every theme must build and pass Validate (links, a11y, SEO). default goes last so
       # output/ holds the default theme for the checks, the image smoke test and the artifact.
       - name: Build every theme
         run: |
-          chmod +x build.sh
           for theme in $(ls themes | grep -vx default) default; do
             echo "::group::theme $theme"
-            ./build.sh BuildWebsite --theme "$theme" \
+            dotnet run build.cs -- build-website --theme "$theme" \
               --site-base-url "https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}" \
               --site-title "${GITHUB_REPOSITORY#*/}"
             echo "::endgroup::"
@@ -57,8 +53,8 @@ jobs:
       - name: CLI end to end (staticwgen dotnet tool)
         run: |
           version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/StaticWGen.Cli/StaticWGen.Cli.csproj)
-          dotnet pack src/StaticWGen.Cli -c Release -o "$RUNNER_TEMP/nupkg"
-          dotnet tool install StaticWGen --version "$version" --tool-path "$RUNNER_TEMP/tools" --add-source "$RUNNER_TEMP/nupkg"
+          dotnet run build.cs -- pack
+          dotnet tool install StaticWGen --version "$version" --tool-path "$RUNNER_TEMP/tools" --add-source "$PWD/artifacts/pkg"
           sw="$RUNNER_TEMP/tools/staticwgen"
           cd "$RUNNER_TEMP"
           "$sw" new cli-site --site-title "CLI Site"
@@ -88,5 +84,5 @@ jobs:
       - name: Build a fresh site the way the README describes
         run: |
           rm -rf input CHANGELOG.md
-          ./build.sh Init --title "My Site" --author "Me"
-          ./build.sh BuildWebsite --site-base-url "https://example.github.io/my-site" --site-title "My Site"
+          dotnet run build.cs -- init --title "My Site" --author "Me"
+          dotnet run build.cs -- build-website --site-base-url "https://example.github.io/my-site" --site-title "My Site"

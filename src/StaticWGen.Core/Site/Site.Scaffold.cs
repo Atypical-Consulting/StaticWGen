@@ -132,7 +132,7 @@ public partial class Site
         Information("");
         Information("Project initialized! Next steps:");
         Information("  1. Edit input/index.md and input/about.md");
-        Information("  2. Preview: staticwgen serve (or ./build.sh Watch in a StaticWGen checkout)");
+        Information("  2. Preview: staticwgen serve (or dotnet run build.cs -- watch in a StaticWGen checkout)");
     }
 
     static string GenerateSlug(string title)

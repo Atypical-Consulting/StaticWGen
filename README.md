@@ -27,7 +27,7 @@
 [![.NET](https://img.shields.io/badge/.NET-11.0-512BD4)](https://dotnet.microsoft.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A static website generator powered by [NUKE](https://nuke.build/), [Markdig](https://github.com/xoofx/markdig), and [Pico CSS](https://picocss.com/). Write content in Markdown with YAML front-matter, and StaticWGen generates a complete static website with SEO metadata, syntax highlighting, diagrams, feeds, and more.
+A static website generator powered by .NET, [Markdig](https://github.com/xoofx/markdig), and [Pico CSS](https://picocss.com/). Write content in Markdown with YAML front-matter, and StaticWGen generates a complete static website with SEO metadata, syntax highlighting, diagrams, feeds, and more.
 
 ## Features
 
@@ -58,7 +58,7 @@ A static website generator powered by [NUKE](https://nuke.build/), [Markdig](htt
 
 ## Architecture
 
-The generator is a library, `StaticWGen.Core`: a `Site` holds the settings and runs the pipeline. `./build.sh` (NUKE) is a thin front-end over it.
+The generator is a library, `StaticWGen.Core`: a `Site` holds the settings and runs the pipeline. `build.cs` ([Isotope](https://github.com/Atypical-Consulting/Isotope), run with `dotnet run build.cs`) is a thin front-end over it.
 
 ```mermaid
 graph LR
@@ -114,7 +114,7 @@ claude mcp add staticwgen -- staticwgen mcp --root /path/to/my-site
 
 Other clients: command `staticwgen`, args `["mcp", "--root", "/path/to/my-site"]`.
 
-The rest of this README uses `./build.sh`, the NUKE front-end of this repository, which takes the same settings as `--parameters`.
+The rest of this README uses `dotnet run build.cs -- <target>`, the [Isotope](https://github.com/Atypical-Consulting/Isotope) build of this repository, which takes the same settings as `--options`. Run `dotnet run build.cs` alone to list its targets.
 
 ### 1. Create your site from the template
 
@@ -125,7 +125,7 @@ Then make it yours:
 ```bash
 rm -rf input CHANGELOG.md                                  # sample content and StaticWGen's own changelog
 echo '{ ".": "0.0.0" }' > .release-please-manifest.json    # your first release will be v0.1.0
-./build.sh Init --title "My Site" --author "Me"             # fresh input/index.md, about.md, assets/
+dotnet run build.cs -- init --title "My Site" --author "Me"             # fresh input/index.md, about.md, assets/
 ```
 
 Set your default branch to `dev` (the workflows run on it), or rename `dev` in `.github/workflows/*.yml`. To pick up generator updates later: `git remote add upstream https://github.com/Atypical-Consulting/StaticWGen && git pull upstream dev --allow-unrelated-histories`.
@@ -135,7 +135,7 @@ Prefer a plain clone? `git clone https://github.com/Atypical-Consulting/StaticWG
 ### 2. Build the website
 
 ```bash
-./build.sh BuildWebsite \
+dotnet run build.cs -- build-website \
   --site-base-url "http://localhost:8080" \
   --site-title "My Site"
 ```
@@ -145,7 +145,7 @@ The generated site is in the `output/` directory.
 ### 3. Development mode with live reload
 
 ```bash
-./build.sh Watch \
+dotnet run build.cs -- watch \
   --site-base-url "http://localhost:3000" \
   --site-title "My Site"
 ```
@@ -161,7 +161,7 @@ cd output && python3 -m http.server 8080
 ### 5. Deploy with Docker (optional)
 
 ```bash
-./build.sh DeployDockerImage \
+dotnet run build.cs -- deploy-docker-image \
   --site-base-url "http://localhost:8080" \
   --site-title "My Site" \
   --image-name my-site \
@@ -173,14 +173,14 @@ cd output && python3 -m http.server 8080
 
 ## Configuration Reference
 
-All parameters can be set via command-line flags, `.nuke/parameters.json`, `.env` file, or `NUKE_*` environment variables.
+Every parameter is a command-line option in kebab case (`SiteTitle` is `--site-title`), or an `ISOTOPE_*` environment variable (`ISOTOPE_SITE_TITLE`), which a `.env` file can set (see `.env.example`). The command line wins.
 
 ### Core Parameters
 
 | Parameter | Required | Default | Description |
 |-----------|----------|---------|-------------|
-| `SiteTitle` | Yes | — | Title displayed in header, footer, and meta tags |
-| `SiteBaseUrl` | Yes | — | Base URL for absolute links, sitemap, and feed |
+| `SiteTitle` | No | `StaticWGen` | Title displayed in header, footer, and meta tags |
+| `SiteBaseUrl` | No | `http://localhost:8080` | Base URL for absolute links, sitemap, and feed |
 | `Theme` | No | `default` | Theme name (directory under `themes/`; the build fails if it does not exist) |
 | `DefaultImageUrl` | No | `""` | Fallback Open Graph image URL |
 | `IncludeDrafts` | No | `false` | Include draft and scheduled pages in output |
@@ -216,17 +216,17 @@ All parameters can be set via command-line flags, `.nuke/parameters.json`, `.env
 
 | Parameter | Required | Default | Description |
 |-----------|----------|---------|-------------|
-| `Port` | No | `3000` | Port for the Watch development server |
+| `Port` | No | `3000` | Port for the `watch` development server |
 
 ### Docker Parameters
 
 | Parameter | Required | Default | Description |
 |-----------|----------|---------|-------------|
-| `ImageName` | Docker | — | Docker image name |
-| `VersionTag` | Docker | — | Docker image version tag |
-| `ContainerName` | Docker | — | Docker container name |
-| `HostPort` | Docker | — | Host port for Docker container |
-| `ContainerPort` | Docker | — | Container port (typically 80) |
+| `ImageName` | No | `my-static-website` | Docker image name |
+| `VersionTag` | No | `latest` | Docker image version tag |
+| `ContainerName` | No | `my-static-website` | Docker container name |
+| `HostPort` | No | `8080` | Host port for Docker container |
+| `ContainerPort` | No | `80` | Container port (typically 80) |
 
 ### Scaffolding Parameters
 
@@ -236,19 +236,12 @@ All parameters can be set via command-line flags, `.nuke/parameters.json`, `.env
 | `Tags` | No | `""` | Comma-separated tags for the new content |
 | `Author` | No | `""` | Author name for the new content |
 
-Example `.nuke/parameters.json`:
+Example `.env`:
 
-```json
-{
-  "$schema": "build.schema.json",
-  "SiteTitle": "My Static Website",
-  "SiteBaseUrl": "http://localhost:8080",
-  "ImageName": "my-static-website",
-  "VersionTag": "latest",
-  "ContainerName": "my-static-website",
-  "HostPort": 8080,
-  "ContainerPort": 80
-}
+```bash
+ISOTOPE_SITE_TITLE=My Static Website
+ISOTOPE_SITE_BASE_URL=http://localhost:8080
+ISOTOPE_IMAGE_NAME=my-static-website
 ```
 
 ## Content Authoring Guide
@@ -271,13 +264,13 @@ Add Markdown files to the `input/` directory. Each `.md` file becomes an HTML pa
 
 ```bash
 # Create a new blog post (dated)
-./build.sh NewPost --title "My First Post" --tags "blog, intro" --author "Jane Doe"
+dotnet run build.cs -- new-post --title "My First Post" --tags "blog, intro" --author "Jane Doe"
 
 # Create a new page
-./build.sh NewPage --title "About Us"
+dotnet run build.cs -- new-page --title "About Us"
 
 # Initialize a fresh project structure
-./build.sh Init
+dotnet run build.cs -- init
 ```
 
 ### YAML front-matter
@@ -373,18 +366,20 @@ Place images and other assets in `input/assets/`. They are copied to `output/ass
 
 | Target | Description |
 |--------|-------------|
-| `BuildWebsite` | Validates the configuration, then generates, optimises, validates and zips the site (`Site.Build()`) |
-| `Watch` | Builds, then serves on port 3000 and rebuilds on change, with live reload |
-| `NewPost` | Scaffolds a new dated blog post (`--title`, `--tags`, `--author`) |
-| `NewPage` | Scaffolds a new page |
-| `Init` | Creates `input/index.md`, `input/about.md` and `input/assets/` |
-| `BuildDockerImage` | Builds the nginx image with the site |
-| `DeployDockerImage` | Runs that image locally |
+| `restore`, `compile`, `test` | Restore, build (`--configuration`, default `Release`) and test the solution |
+| `pack` | The `staticwgen` dotnet tool packages, in `artifacts/pkg/` |
+| `build-website` | Validates the configuration, then generates, optimises, validates and zips the site (`Site.Build()`) |
+| `watch` | Builds, then serves on port 3000 and rebuilds on change, with live reload |
+| `new-post` | Scaffolds a new dated blog post (`--title`, `--tags`, `--author`) |
+| `new-page` | Scaffolds a new page |
+| `init` | Creates `input/index.md`, `input/about.md` and `input/assets/` |
+| `build-docker-image` | Builds the nginx image with the site |
+| `deploy-docker-image` | Runs that image locally |
 
-`BuildWebsite` fails on a configuration error (missing title or URL, unknown theme) and on any `Validate` error (HTML structure, accessibility, SEO, broken internal links). Run any target with:
+`build-website` fails on a configuration error (missing title or URL, unknown theme) and on any `Validate` error (HTML structure, accessibility, SEO, broken internal links). Run any target with:
 
 ```bash
-./build.sh <TargetName> --site-base-url "..." --site-title "..."
+dotnet run build.cs -- <target> --site-base-url "..." --site-title "..."
 ```
 
 ## Template Customization
@@ -519,7 +514,7 @@ StaticWGen uses a lightweight nginx Alpine image to serve the generated static f
 
 ```bash
 # Build and deploy in one step
-./build.sh DeployDockerImage \
+dotnet run build.cs -- deploy-docker-image \
   --site-base-url "https://example.com" \
   --site-title "My Site" \
   --image-name my-site \
@@ -533,7 +528,7 @@ Or build the Docker image manually:
 
 ```bash
 # Generate the site first
-./build.sh BuildWebsite --site-base-url "https://example.com" --site-title "My Site"
+dotnet run build.cs -- build-website --site-base-url "https://example.com" --site-title "My Site"
 
 # Build and run
 docker build -t my-site .
@@ -549,7 +544,7 @@ docker run -d -p 8080:80 --name my-site my-site
 - SkiaSharp
 - WebMarkupMin.Core
 - Markdig
-- Nuke.Common
+- Isotope
 - Scriban
 - WebStoating.Markdig.Prism
 - YamlDotNet
@@ -565,14 +560,13 @@ Planned work is tracked in the [open issues](https://github.com/Atypical-Consult
 1. Fork the repository
 2. Create a feature branch from `dev`
 3. Make your changes
-4. Ensure the build passes: `./build.sh BuildWebsite --site-base-url "http://localhost:8080" --site-title "Test"`
+4. Ensure the build passes: `dotnet run build.cs -- build-website --site-base-url "http://localhost:8080" --site-title "Test"`
 5. Submit a pull request to `dev`
 
 ### Project structure
 
 ```
 StaticWGen/
-├── build/              # NUKE front-end (Build.cs): parameters → Site, targets
 ├── input/              # Markdown source files
 │   ├── assets/         # Static assets (images, etc.)
 │   └── *.md            # Content pages
@@ -587,7 +581,7 @@ StaticWGen/
 ├── .env.example        # Environment variables template
 ├── Dockerfile          # nginx deployment
 ├── nginx.conf          # nginx configuration
-└── build.sh            # Build entry point
+└── build.cs            # The build (Isotope): restore, compile, test, pack, and options → Site targets
 ```
 
 ## License

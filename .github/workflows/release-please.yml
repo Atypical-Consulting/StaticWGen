@@ -59,8 +59,7 @@ jobs:
 
       - name: Build website
         run: |
-          chmod +x build.sh
-          ./build.sh BuildWebsite \
+          dotnet run build.cs -- build-website \
             --site-base-url "https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}" \
             --site-title "${GITHUB_REPOSITORY#*/}"
 
