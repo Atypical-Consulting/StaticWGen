@@ -1,0 +1,25 @@
+<Project>
+  <!-- Every package version, in one place (docs/adr/0033). build.cs included. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="coverlet.collector" Version="10.1.1" />
+    <PackageVersion Include="HtmlAgilityPack" Version="1.13.1" />
+    <PackageVersion Include="Isotope.DotNet" Version="0.3.0" />
+    <PackageVersion Include="Markdig" Version="1.6.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageVersion Include="ModelContextProtocol.Core" Version="2.4.1" />
+    <PackageVersion Include="Nuke.Utilities" Version="10.1.0" />
+    <PackageVersion Include="Nuke.Utilities.IO.Globbing" Version="10.1.0" />
+    <PackageVersion Include="Scriban" Version="7.6.1" />
+    <PackageVersion Include="Serilog" Version="4.4.2" />
+    <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.2" />
+    <PackageVersion Include="SkiaSharp" Version="4.159.0" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
+    <PackageVersion Include="WebMarkupMin.Core" Version="2.25.0" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.1" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,12 @@
+# Line endings do not depend on each contributor's Git settings (docs/adr/0030).
+* text=auto eol=lf
+
+*.png binary
+*.webp binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.zip binary

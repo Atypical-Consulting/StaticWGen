@@ -14,22 +14,24 @@ Thank you for your interest in contributing to StaticWGen! This guide will help 
 ### Building
 
 ```bash
-./build.sh BuildWebsite --site-base-url "http://localhost:3000" --site-title "Test"
+dotnet run build.cs -- build-website --site-base-url "http://localhost:3000" --site-title "Test"
 ```
 
 ### Development Server
 
 ```bash
-./build.sh Watch --site-base-url "http://localhost:3000" --site-title "Test"
+dotnet run build.cs -- watch --site-base-url "http://localhost:3000" --site-title "Test"
 ```
 
 This starts a live-reload server on http://localhost:3000.
 
-### Running Validation
+### Running the tests
 
 ```bash
-./build.sh Validate --site-base-url "http://localhost:3000" --site-title "Test"
+dotnet run build.cs -- test
 ```
+
+`build-website` also validates the generated site (links, accessibility, SEO) and fails on any error.
 
 ## Submitting Changes
 

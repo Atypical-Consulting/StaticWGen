@@ -21,7 +21,7 @@ public static class ContentTransformerPipeline
             if (_transformers != null)
                 return _transformers;
 
-            // Built-ins live in Core; custom transformers live in the host (the Nuke build or a CLI).
+            // Built-ins live in Core; custom transformers live in the host (build.cs or the CLI).
             _transformers = new[] { typeof(IContentTransformer).Assembly, Assembly.GetEntryAssembly() }
                 .OfType<Assembly>()
                 .Distinct()

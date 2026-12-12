@@ -1,8 +1,8 @@
 .git
 .github
-.nuke
 .claude
-build
+build.cs
+artifacts
 input
 tests
 node_modules

@@ -1,9 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
     <RootNamespace>StaticWGen.Core</RootNamespace>
     <PackageId>StaticWGen.Core</PackageId>
     <Description>Core library for StaticWGen static site generator</Description>
@@ -12,16 +11,16 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Markdig" Version="1.6.0" />
-    <PackageReference Include="Scriban" Version="7.6.1" />
-    <PackageReference Include="YamlDotNet" Version="18.1.1" />
-    <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
-    <PackageReference Include="Nuke.Utilities" Version="10.1.0" />
-    <PackageReference Include="Nuke.Utilities.IO.Globbing" Version="10.1.0" />
-    <PackageReference Include="Serilog" Version="4.4.2" />
-    <PackageReference Include="SkiaSharp" Version="4.159.0" />
-    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
-    <PackageReference Include="WebMarkupMin.Core" Version="2.25.0" />
+    <PackageReference Include="Markdig" />
+    <PackageReference Include="Scriban" />
+    <PackageReference Include="YamlDotNet" />
+    <PackageReference Include="HtmlAgilityPack" />
+    <PackageReference Include="Nuke.Utilities" />
+    <PackageReference Include="Nuke.Utilities.IO.Globbing" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
+    <PackageReference Include="WebMarkupMin.Core" />
   </ItemGroup>
 
   <ItemGroup>
