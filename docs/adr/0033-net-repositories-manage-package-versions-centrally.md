@@ -1,7 +1,7 @@
 ---
 id: 33
 title: .NET repositories manage package versions centrally
-status: proposed
+status: accepted
 date: 2026-12-09
 deciders:
 - Philippe Matray

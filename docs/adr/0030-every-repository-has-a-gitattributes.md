@@ -1,7 +1,7 @@
 ---
 id: 30
 title: Every repository has a .gitattributes
-status: proposed
+status: accepted
 date: 2026-12-09
 deciders:
 - Philippe Matray

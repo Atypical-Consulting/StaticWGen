@@ -1,7 +1,7 @@
 ---
 id: 19
 title: Every project enables nullable reference types
-status: proposed
+status: accepted
 date: 2026-12-08
 deciders:
 - Philippe Matray

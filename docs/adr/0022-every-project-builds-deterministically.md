@@ -1,7 +1,7 @@
 ---
 id: 22
 title: Every project builds deterministically
-status: proposed
+status: accepted
 date: 2026-12-08
 deciders:
 - Philippe Matray
