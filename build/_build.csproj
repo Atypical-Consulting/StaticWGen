@@ -17,9 +17,9 @@
   <ItemGroup>
     <PackageReference Include="Nuke.Common" Version="10.1.0" />
     <!-- Pin vulnerable transitive deps pulled by Nuke.Common -->
-    <PackageReference Include="NuGet.Packaging" Version="8.0.0" />
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
-    <PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.0" />
+    <PackageReference Include="NuGet.Packaging" Version="8.0.1" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>
