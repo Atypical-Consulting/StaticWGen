@@ -1,5 +1,5 @@
-#:package Isotope.DotNet@0.3.0
-#:package Serilog.Sinks.Console@6.1.1
+#:package Isotope.DotNet
+#:package Serilog.Sinks.Console
 #:project src/StaticWGen.Core/StaticWGen.Core.csproj
 // StaticWGen.Core serializes JSON by reflection, which a file-based app turns off with its default Native AOT.
 #:property PublishAot=false
