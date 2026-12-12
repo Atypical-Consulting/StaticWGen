@@ -3,7 +3,7 @@ title: "A propos de StaticWGen"
 description: "Decouvrez l'architecture, les fonctionnalites et la philosophie de StaticWGen."
 author: "Philippe Matray"
 date: "2024-09-13"
-keywords: "about, architecture, features, nuke, markdig, pico css, static site generator"
+keywords: "about, architecture, features, isotope, markdig, pico css, static site generator"
 image: "/assets/logo-wgen.webp"
 lang: fr
 translationOf: about
@@ -14,7 +14,7 @@ StaticWGen est un generateur de sites statiques construit entierement sur l'ecos
 
 ## Architecture
 
-Le pipeline de build est orchestre par NUKE et suit une conception composable :
+Le pipeline de build vit dans la bibliotheque `StaticWGen.Core` et suit une conception composable :
 
 ```mermaid
 flowchart TB
